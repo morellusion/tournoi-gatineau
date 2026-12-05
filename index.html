@@ -352,6 +352,10 @@ td.wl{white-space:normal}
 .pt .tl,.luh .tl{color:inherit;text-decoration:none;gap:8px}
 .luh{margin:4px 0 8px}
 .lut td{padding:7px 12px}
+.lut td.lic{white-space:nowrap;text-align:right;padding-left:0;padding-right:0}
+.lui{display:inline-flex;align-items:center;gap:1px;margin-left:6px;font-style:normal;cursor:help;vertical-align:middle;border-radius:4px}
+.lui svg{width:17px;height:17px}.lui b{font:800 12px var(--display)}
+.lui.watch{color:#e08a00}.lui.goal{color:var(--ink)}.lui.ast{color:var(--violet)}.lui.pen{color:#c62828}
 .lut td.no{width:44px;text-align:right;font:700 15px var(--display);color:var(--violet)}
 /* game page: the top card, as on the LQHF dashboard */
 .gboard{text-align:center;overflow:hidden}
@@ -737,7 +741,7 @@ en:{
  noScoring:'Scoring not published',scoreNoDet:'The final score is in; goal details have not been posted.',noGoals:'No goals yet',goalsLater:'Goal scorers and assists appear after the game.',
  assists:'Assists: ',unassisted:'Unassisted',noPens:'No penalties posted',noPensYet:'No penalties yet',penTip:'',
  lineupNo:'Lineup not posted yet.',
- sheet:'Scoresheet',openSheet:'Scoresheet (PDF) ↗',openSp:g=>g.sp?'This game on Spordle (LQHF) ↗':'Tournament schedule and results on Spordle ↗',lastEv:'last event at',
+ sheet:'Scoresheet',openSheet:'Scoresheet (PDF) ↗',openSp:g=>g.sp?'This game on Spordle (LQHF) ↗':'Tournament schedule and results on Spordle ↗',lastEv:'last event at',icWatch:(g,a,p,gp)=>`Player to watch: ${g} G, ${a} A, ${p} pts in ${gp} games this season`,icWatchG:(w,l,t_,gaa)=>`Goalie to watch: ${w}-${l}-${t_}, ${gaa} GAA this season`,icGoal:(n,w)=>`${n} goal${n>1?'s':''}: ${w}`,icAst:(n,w)=>`${n} assist${n>1?'s':''}: ${w}`,icPen:(m,w)=>`Penalt${w.includes(' · ')?'ies':'y'} (${m} min): ${w}`,
  stripTitle:'Game timeline',
  pred:'Predictions',predSub:'Initial forecast, then recalculated after every result',
  predInit:'Initial prediction',predFrozen:d=>'frozen when the first game started, with every result from before the tournament',predUntil:d=>'the same as the live forecast until the first game starts, then frozen',
@@ -827,7 +831,7 @@ fr:{
  noScoring:'Détails des buts non publiés',scoreNoDet:'Le pointage final est connu, mais les détails des buts n’ont pas été publiés.',noGoals:'Aucun but pour l’instant',goalsLater:'Les marqueuses et les passes s’affichent après le match.',
  assists:'Passes : ',unassisted:'Sans passe',noPens:'Aucune punition publiée',noPensYet:'Aucune punition pour l’instant',penTip:'',
  lineupNo:'Alignement pas encore publié.',
- sheet:'Feuille de pointage',openSheet:'Feuille de pointage (PDF) ↗',openSp:g=>g.sp?'Ce match sur Spordle (LQHF) ↗':'Horaire et résultats du tournoi sur Spordle ↗',lastEv:'dernier événement à',
+ sheet:'Feuille de pointage',openSheet:'Feuille de pointage (PDF) ↗',openSp:g=>g.sp?'Ce match sur Spordle (LQHF) ↗':'Horaire et résultats du tournoi sur Spordle ↗',lastEv:'dernier événement à',icWatch:(g,a,p,gp)=>`Joueuse à surveiller : ${g} B, ${a} P, ${p} pts en ${gp} matchs cette saison`,icWatchG:(w,l,t_,gaa)=>`Gardienne à surveiller : ${w}-${l}-${t_}, moyenne ${gaa} cette saison`,icGoal:(n,w)=>`${n} but${n>1?'s':''} : ${w}`,icAst:(n,w)=>`${n} passe${n>1?'s':''} : ${w}`,icPen:(m,w)=>`Punition${w.includes(' · ')?'s':''} (${m} min) : ${w}`,
  stripTitle:'Fil des matchs',
  pred:'Prédictions',predSub:'Prévision initiale, puis recalculée après chaque résultat',
  predInit:'Prédiction initiale',predFrozen:d=>'figée au début du premier match, avec tous les résultats d’avant le tournoi',predUntil:d=>'identique à la prévision en direct jusqu’au premier match, puis figée',
@@ -1252,6 +1256,26 @@ function gamePredHTML(g){
    its goalie (from the tournament's game sheets: nothing before the first games) */
 /* Players to watch in a coming game, as on the LQHF dashboard: each team's top 3 scorers and its main goalie this
    season (its league games in the data; build.py, watch_and_staff), among the players still on its list. */
+/* A player's icons in a game's lineup, each with its tooltip (hover, focus or tap): one of the team's players to watch
+   (its top scorers and main goalie of the season, matched by name), then her goals, assists and penalties in this game. */
+const IC={
+  watch:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  goal:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="10" rx="9" ry="4" fill="currentColor"/><path d="M3 10v4c0 2.2 4 4 9 4s9-1.8 9-4v-4c0 2.2-4 4-9 4s-9-1.8-9-4z" fill="currentColor" opacity=".7"/></svg>',
+  ast:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4-8 10-10 16-9"/><path d="M15 4l5 4-5 4"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>'};
+function luIcons(g,tk,pl,perL){
+  const L=t(),at=x=>`${perL(String(x.p))}${x.time?' '+x.time:''}`,out=[];
+  const ic=(k,tip,n)=>`<i class="lui ${k}" data-tip="${esc(tip)}" tabindex="0" aria-label="${esc(tip)}">${IC[k]}${n>1?`<b>${n}</b>`:''}</i>`;
+  const w=(D.watch||{})[tk],nm=fold(P[pl]);
+  if(w&&nm){const sk=(w.sk||[]).find(r=>fold(r[0])===nm),gk=w.gk&&fold(w.gk[0])===nm?w.gk:null;
+    if(sk)out.push(ic('watch',L.icWatch(sk[3],sk[4],sk[5],sk[2])));
+    else if(gk)out.push(ic('watch',L.icWatchG(gk[3],gk[4],gk[5],f2(gk[6]))))}
+  const gl=g.goals.filter(x=>x.t===tk&&x.s===pl);if(gl.length)out.push(ic('goal',L.icGoal(gl.length,gl.map(at).join(', ')),gl.length));
+  const as=g.goals.filter(x=>x.t===tk&&x.a.includes(pl));if(as.length)out.push(ic('ast',L.icAst(as.length,as.map(x=>`${P[x.s]||''} (${at(x)})`).join(', ')),as.length));
+  const pn=g.pens.filter(x=>x.t===tk&&x.pl===pl);if(pn.length){const inf=s=>LANG==='fr'?(INF[s]||INF[String(s).replace(/[’´`�]/g,"'")]||s):s;
+    out.push(ic('pen',L.icPen(pn.reduce((a,x)=>a+(+x.min||0),0),pn.map(x=>`${inf(x.inf)}${pn.length>1?`, ${x.min} min`:''} (${at(x)})`).join(' · ')),pn.length))}
+  return out.join('');
+}
 function watchHTML(g){
   const sides=[g.away,g.home].filter(Boolean);if(sides.length<2)return '';
   const W=D.watch||{},c=t().pCols,gc=t().gCols;
@@ -1434,7 +1458,7 @@ function gameView(n){
   const pens=g.pens.length?`<h2>${t().penalties}</h2><ul class="gev card">${evs(g.pens,x=>`<li><span class="tm">${esc(x.time||'')}</span>${lg(x.t,22)}<span>${no(x.t,x.pl)}${esc(P[x.pl])} <small>· ${esc(inf(x.inf))} · ${x.min} min</small></span></li>`)}</ul>`:'';
   /* lineups: goalies first, then by number */
   const lus=g.lineup.length&&g.home&&g.away?`<h2>${t().lineups}</h2><div class="grid2">${[g.away,g.home].map(tk=>{const L_=g.lineup.filter(x=>x.t===tk).sort((x,y)=>((y.pos==='G')-(x.pos==='G'))||((x.no??999)-(y.no??999)));
-    return `<div><h3 class="luh">${tl(tk,18)}</h3><div class="card scroll"><table class="lut">${L_.map(x=>`<tr><td class="no">${x.no??''}</td><td class="wl">${esc(P[x.pl])}</td><td class="wl muted">${esc(x.pos||'')}</td></tr>`).join('')||`<tr><td class="wl muted">${t().lineupNo}</td></tr>`}</table></div></div>`}).join('')}</div>`:'';
+    return `<div><h3 class="luh">${tl(tk,18)}</h3><div class="card scroll"><table class="lut">${L_.map(x=>`<tr><td class="no">${x.no??''}</td><td class="wl">${esc(P[x.pl])}</td><td class="lic">${luIcons(g,tk,x.pl,perL)}</td><td class="wl muted">${esc(x.pos||'')}</td></tr>`).join('')||`<tr><td class="wl muted">${t().lineupNo}</td></tr>`}</table></div></div>`}).join('')}</div>`:'';
   const sheet=!goals&&!pens&&!lus&&(sc||lv)?`<p class="note">${t().scoreNoDet}${g.sheet?` <a href="${esc(g.sheet)}" target="_blank" rel="noopener">${t().openSheet}</a>`:''}</p>`:'';
   /* the other games of this tournament between the same two teams */
   const h2h=g.home&&g.away?G.filter(x=>x!==g&&((x.home===g.home&&x.away===g.away)||(x.home===g.away&&x.away===g.home))):[];
@@ -1667,7 +1691,7 @@ addEventListener('hashchange',()=>route());route();hsTip();
    to the foreground, version.json (fetched past every cache) says which build is online; if it is not this one, the
    page reloads at a new URL (?b=<build>, which no cache holds) and keeps its category, page (the #hash) and language.
    A build already tried once in this tab is not retried, so a cache that still serves the old page cannot loop. */
-const BUILD='66ad5f3adcbf';
+const BUILD='e9951aed0461';
 let lastCheck=0;
 async function checkBuild(){
   if(Date.now()-lastCheck<30000)return;
