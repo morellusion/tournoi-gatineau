@@ -343,13 +343,13 @@ details.pd[open]>summary .pdc{transform:rotate(45deg)}
 td.wl{white-space:normal}
 .wg{margin:10px 0 0;font-size:14px}
 .gev{list-style:none;margin:0;padding:0}
-.gev li{display:grid;grid-template-columns:48px 26px minmax(0,1fr);gap:8px;align-items:center;padding:7px 14px;border-top:1px solid var(--line)}
+.gev li{display:grid;grid-template-columns:48px 36px minmax(0,1fr);gap:8px;align-items:center;padding:7px 14px;border-top:1px solid var(--line)}
 .gev li.per{display:block;border-top:0;font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--violet-soft);padding:6px 14px}
 .gev li.per~li.per{border-top:1px solid var(--line)}
 .gev .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
 .gev small{color:var(--muted)}
 .pt td,.pt th{padding:8px 10px}
-.pt .tl,.luh .tl{color:inherit;text-decoration:none;gap:8px}
+.pt .tl,.luh .tl{color:inherit;text-decoration:none;gap:10px}
 .luh{margin:4px 0 8px}
 .lut td{padding:7px 12px}
 .lut td.lic{white-space:nowrap;text-align:right;padding-left:0;padding-right:0}
@@ -1452,13 +1452,13 @@ function gameView(n){
   const RO=D.roster||{},no=(tk,pl)=>{const l=g.lineup.find(x=>x.t===tk&&x.pl===pl),n_=l&&l.no!=null?l.no:RO[pl]&&RO[pl].no;return n_!=null?`<span class="muted">#${n_}</span> `:''};
   const tl=(tk,s_)=>tk?`<a class="tl" href="#team-${tk}">${lg(tk,s_)}<span>${esc(tn(tk))}</span></a>`:'';
   const evs=(arr,f)=>pers.map(p=>{const xs=arr.filter(x=>String(x.p)===p);return xs.length?`<li class="per">${esc(perL(p))}</li>`+xs.map(f).join(''):''}).join('');
-  const line=g.goals.length&&g.home&&g.away?`<div class="card scroll" style="margin-bottom:12px"><table class="pt"><tr><th></th>${pers.map(p=>`<th class="n">${p==='OT'?(LANG==='fr'?'Prol.':'OT'):p==='SO'?(LANG==='fr'?'TB':'SO'):p}</th>`).join('')}<th class="n">${t().tot}</th></tr>${[g.away,g.home].map(tk=>`<tr><td class="wl">${tl(tk,18)}</td>${pers.map(p=>`<td class="n">${g.goals.filter(x=>x.t===tk&&String(x.p)===p).length}</td>`).join('')}<td class="n"><b>${g.goals.filter(x=>x.t===tk).length}</b></td></tr>`).join('')}</table></div>`:'';
-  const goals=g.goals.length?`<h2>${t().goalsT}</h2>${line}<ul class="gev card">${evs(g.goals,x=>`<li><span class="tm">${esc(x.time||'')}</span>${lg(x.t,22)}<span>${no(x.t,x.s)}<b>${esc(P[x.s])}</b>${x.a.length?` <small>(${x.a.map(i=>esc(P[i])).join(', ')})</small>`:''}</span></li>`)}</ul>`:'';
+  const line=g.goals.length&&g.home&&g.away?`<div class="card scroll" style="margin-bottom:12px"><table class="pt"><tr><th></th>${pers.map(p=>`<th class="n">${p==='OT'?(LANG==='fr'?'Prol.':'OT'):p==='SO'?(LANG==='fr'?'TB':'SO'):p}</th>`).join('')}<th class="n">${t().tot}</th></tr>${[g.away,g.home].map(tk=>`<tr><td class="wl">${tl(tk,32)}</td>${pers.map(p=>`<td class="n">${g.goals.filter(x=>x.t===tk&&String(x.p)===p).length}</td>`).join('')}<td class="n"><b>${g.goals.filter(x=>x.t===tk).length}</b></td></tr>`).join('')}</table></div>`:'';
+  const goals=g.goals.length?`<h2>${t().goalsT}</h2>${line}<ul class="gev card">${evs(g.goals,x=>`<li><span class="tm">${esc(x.time||'')}</span>${lg(x.t,32)}<span>${no(x.t,x.s)}<b>${esc(P[x.s])}</b>${x.a.length?` <small>(${x.a.map(i=>esc(P[i])).join(', ')})</small>`:''}</span></li>`)}</ul>`:'';
   const inf=s=>LANG==='fr'?(INF[s]||INF[String(s).replace(/[’´`�]/g,"'")]||s):s;
-  const pens=g.pens.length?`<h2>${t().penalties}</h2><ul class="gev card">${evs(g.pens,x=>`<li><span class="tm">${esc(x.time||'')}</span>${lg(x.t,22)}<span>${no(x.t,x.pl)}${esc(P[x.pl])} <small>· ${esc(inf(x.inf))} · ${x.min} min</small></span></li>`)}</ul>`:'';
+  const pens=g.pens.length?`<h2>${t().penalties}</h2><ul class="gev card">${evs(g.pens,x=>`<li><span class="tm">${esc(x.time||'')}</span>${lg(x.t,32)}<span>${no(x.t,x.pl)}${esc(P[x.pl])} <small>· ${esc(inf(x.inf))} · ${x.min} min</small></span></li>`)}</ul>`:'';
   /* lineups: goalies first, then by number */
   const lus=g.lineup.length&&g.home&&g.away?`<h2>${t().lineups}</h2><div class="grid2">${[g.away,g.home].map(tk=>{const L_=g.lineup.filter(x=>x.t===tk).sort((x,y)=>((y.pos==='G')-(x.pos==='G'))||((x.no??999)-(y.no??999)));
-    return `<div><h3 class="luh">${tl(tk,18)}</h3><div class="card scroll"><table class="lut">${L_.map(x=>`<tr><td class="no">${x.no??''}</td><td class="wl">${esc(P[x.pl])}</td><td class="lic">${luIcons(g,tk,x.pl,perL)}</td><td class="wl muted">${esc(x.pos||'')}</td></tr>`).join('')||`<tr><td class="wl muted">${t().lineupNo}</td></tr>`}</table></div></div>`}).join('')}</div>`:'';
+    return `<div><h3 class="luh">${tl(tk,32)}</h3><div class="card scroll"><table class="lut">${L_.map(x=>`<tr><td class="no">${x.no??''}</td><td class="wl">${esc(P[x.pl])}</td><td class="lic">${luIcons(g,tk,x.pl,perL)}</td><td class="wl muted">${esc(x.pos||'')}</td></tr>`).join('')||`<tr><td class="wl muted">${t().lineupNo}</td></tr>`}</table></div></div>`}).join('')}</div>`:'';
   const sheet=!goals&&!pens&&!lus&&(sc||lv)?`<p class="note">${t().scoreNoDet}${g.sheet?` <a href="${esc(g.sheet)}" target="_blank" rel="noopener">${t().openSheet}</a>`:''}</p>`:'';
   /* the other games of this tournament between the same two teams */
   const h2h=g.home&&g.away?G.filter(x=>x!==g&&((x.home===g.home&&x.away===g.away)||(x.home===g.away&&x.away===g.home))):[];
@@ -1691,7 +1691,7 @@ addEventListener('hashchange',()=>route());route();hsTip();
    to the foreground, version.json (fetched past every cache) says which build is online; if it is not this one, the
    page reloads at a new URL (?b=<build>, which no cache holds) and keeps its category, page (the #hash) and language.
    A build already tried once in this tab is not retried, so a cache that still serves the old page cannot loop. */
-const BUILD='87c19a338259';
+const BUILD='1991c9877b6e';
 let lastCheck=0;
 async function checkBuild(){
   if(Date.now()-lastCheck<30000)return;
