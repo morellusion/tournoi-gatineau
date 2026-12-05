@@ -677,7 +677,7 @@ const T=D.teams,P=D.players,AR=D.arenas,G=D.games;
 /* the players' names (minors) and the players to watch: people.json, after the page opens, never for a search engine's
    robot (the page stays indexed without a name). Then the pages that show them are drawn again. */
 const BOT=/bot|crawl|spider|slurp|google-|bingpreview|lighthouse|facebookexternalhit|embedly|preview/i.test(navigator.userAgent||'');
-if(!BOT)fetch('people.json?v=6377d24f2d23').then(r=>r.json()).then(j=>{
+if(!BOT)fetch('people.json?v=f406b1e46afd').then(r=>r.json()).then(j=>{
   ALL.cats.forEach(c=>{const x=j[c.key];if(x){Object.assign(c.players,x.players);c.watch=x.watch}});
   if(/^#(game-|team-|stats|mine)/.test(location.hash))route(true)}).catch(()=>{});
 /* Spordle's own state wins over the schedule: g.live ({period,lastEventAt}) is set while a game is on, g.endedAt once it is
@@ -1651,7 +1651,7 @@ addEventListener('hashchange',()=>route());route();hsTip();
    to the foreground, version.json (fetched past every cache) says which build is online; if it is not this one, the
    page reloads at a new URL (?b=<build>, which no cache holds) and keeps its category, page (the #hash) and language.
    A build already tried once in this tab is not retried, so a cache that still serves the old page cannot loop. */
-const BUILD='a3d1f9ba9d07';
+const BUILD='645194b04345';
 let lastCheck=0;
 async function checkBuild(){
   if(Date.now()-lastCheck<30000)return;
